@@ -1,0 +1,177 @@
+{% extends 'customer/base.html' %}
+
+{% block title %}Dashboard - Customer Portal{% endblock %}
+
+{% block content %}
+<!-- Welcome Section -->
+<div class="welcome-section mb-4">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h3 class="fw-bold mb-1">Welcome, {{ current_user.full_name or current_user.username }}!</h3>
+            <p class="text-muted mb-0">Here's what's happening with your PG stay</p>
+        </div>
+        <div>
+            <span class="badge bg-primary fs-6">
+                <i class="fas fa-calendar me-1"></i>{{ now.strftime('%B %d, %Y') }}
+            </span>
+        </div>
+    </div>
+</div>
+
+<!-- Active Booking Card -->
+{% if active_booking %}
+<div class="card mb-4 border-success">
+    <div class="card-header bg-success text-white">
+        <h5 class="fw-bold mb-0"><i class="fas fa-home me-2"></i>Your Current Stay</h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-4">
+                <div class="mb-3">
+                    <small class="text-muted">Room</small>
+                    <h5 class="fw-bold mb-0">{{ active_booking.room.room_number }}</h5>
+                    <small class="text-muted">{{ active_booking.room.pg_house.name }}</small>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="mb-3">
+                    <small class="text-muted">Check-in Date</small>
+                    <h5 class="fw-bold mb-0">{{ active_booking.check_in_date.strftime('%d %b %Y') }}</h5>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="mb-3">
+                    <small class="text-muted">Rent</small>
+                    <h5 class="fw-bold mb-0">₹{{ "{:,.0f}".format(active_booking.room.rent_per_month) }}/mo</h5>
+                </div>
+            </div>
+        </div>
+        <div class="mt-3">
+            <a href="{{ url_for('customer_bookings') }}" class="btn btn-outline-success">
+                <i class="fas fa-info-circle me-2"></i>View Details
+            </a>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="card mb-4">
+    <div class="card-body text-center py-5">
+        <i class="fas fa-bed fa-4x text-muted mb-3"></i>
+        <h4 class="text-muted">No Active Booking</h4>
+        <p class="text-muted">You don't have an active room booking</p>
+        <a href="{{ url_for('customer_rooms') }}" class="btn btn-primary">
+            <i class="fas fa-search me-2"></i>Browse Rooms
+        </a>
+    </div>
+</div>
+{% endif %}
+
+<!-- Quick Actions -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <a href="{{ url_for('customer_rooms') }}" class="card quick-action-card text-decoration-none">
+            <div class="card-body text-center">
+                <i class="fas fa-bed fa-2x text-primary mb-2"></i>
+                <h6 class="fw-bold mb-0">Browse Rooms</h6>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-3">
+        <a href="{{ url_for('customer_tickets') }}" class="card quick-action-card text-decoration-none">
+            <div class="card-body text-center">
+                <i class="fas fa-ticket-alt fa-2x text-warning mb-2"></i>
+                <h6 class="fw-bold mb-0">Raise Ticket</h6>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-3">
+        <a href="{{ url_for('customer_announcements') }}" class="card quick-action-card text-decoration-none">
+            <div class="card-body text-center">
+                <i class="fas fa-bullhorn fa-2x text-info mb-2"></i>
+                <h6 class="fw-bold mb-0">Announcements</h6>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-3">
+        <a href="{{ url_for('customer_bills') }}" class="card quick-action-card text-decoration-none">
+            <div class="card-body text-center">
+                <i class="fas fa-file-invoice-dollar fa-2x text-success mb-2"></i>
+                <h6 class="fw-bold mb-0">My Bills</h6>
+            </div>
+        </a>
+    </div>
+</div>
+
+<!-- Recent Announcements & Tickets -->
+<div class="row g-4">
+    <!-- Recent Announcements -->
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="fw-bold mb-0"><i class="fas fa-bullhorn me-2 text-info"></i>Recent Announcements</h5>
+                <a href="{{ url_for('customer_announcements') }}" class="btn btn-sm btn-outline-info">View All</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush">
+                    {% for announcement in announcements %}
+                    <div class="list-group-item">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="fw-bold mb-1">{{ announcement.title }}</h6>
+                                <p class="text-muted small mb-1">{{ announcement.content[:80] }}{% if announcement.content|length > 80 %}...{% endif %}</p>
+                                <small class="text-muted">
+                                    <i class="fas fa-clock me-1"></i>{{ announcement.created_at.strftime('%d %b %Y') }}
+                                </small>
+                            </div>
+                            <span class="badge bg-{{ 'danger' if announcement.priority == 'urgent' else 'warning' if announcement.priority == 'high' else 'info' }}">
+                                {{ announcement.priority|title }}
+                            </span>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="list-group-item text-center text-muted py-4">
+                        <i class="fas fa-bullhorn fa-2x mb-2"></i>
+                        <p class="mb-0">No announcements</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- My Tickets -->
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="fw-bold mb-0"><i class="fas fa-ticket-alt me-2 text-warning"></i>My Support Tickets</h5>
+                <a href="{{ url_for('customer_tickets') }}" class="btn btn-sm btn-outline-warning">View All</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush">
+                    {% for ticket in tickets %}
+                    <div class="list-group-item">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="fw-bold mb-1">{{ ticket.title }}</h6>
+                                <p class="text-muted small mb-1">{{ ticket.category|title }}</p>
+                                <small class="text-muted">
+                                    <i class="fas fa-clock me-1"></i>{{ ticket.created_at.strftime('%d %b %Y') }}
+                                </small>
+                            </div>
+                            <span class="badge bg-{{ 'success' if ticket.status == 'resolved' else 'warning' if ticket.status == 'in_progress' else 'secondary' }}">
+                                {{ ticket.status|replace('_', ' ')|title }}
+                            </span>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="list-group-item text-center text-muted py-4">
+                        <i class="fas fa-ticket-alt fa-2x mb-2"></i>
+                        <p class="mb-0">No tickets raised</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

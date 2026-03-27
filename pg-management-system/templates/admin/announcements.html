@@ -1,0 +1,94 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Announcements - Admin Dashboard{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-0">Announcements</h3>
+        <p class="text-muted mb-0">Post and manage announcements</p>
+    </div>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addAnnouncementModal">
+        <i class="fas fa-plus me-2"></i>New Announcement
+    </button>
+</div>
+
+<!-- Announcements List -->
+<div class="row g-4">
+    {% for announcement in announcements %}
+    <div class="col-md-6">
+        <div class="card announcement-card border-{{ 'danger' if announcement.priority == 'urgent' else 'warning' if announcement.priority == 'high' else 'info' if announcement.priority == 'normal' else 'secondary' }}">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="badge bg-{{ 'danger' if announcement.priority == 'urgent' else 'warning' if announcement.priority == 'high' else 'info' if announcement.priority == 'normal' else 'secondary' }} me-2">
+                        {{ announcement.priority|title }}
+                    </span>
+                    <span class="badge bg-light text-dark">{{ announcement.category|title }}</span>
+                </div>
+                <small class="text-muted">{{ announcement.created_at.strftime('%d %b %Y') }}</small>
+            </div>
+            <div class="card-body">
+                <h5 class="fw-bold">{{ announcement.title }}</h5>
+                <p class="text-muted mb-0">{{ announcement.content }}</p>
+            </div>
+            <div class="card-footer bg-white d-flex justify-content-between align-items-center">
+                <small class="text-muted">
+                    <i class="fas fa-user me-1"></i>By {{ announcement.creator.full_name or announcement.creator.username }}
+                </small>
+                <span class="badge bg-{{ 'success' if announcement.is_active else 'secondary' }}">
+                    {{ 'Active' if announcement.is_active else 'Inactive' }}
+                </span>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12">
+        <div class="text-center py-5">
+            <i class="fas fa-bullhorn fa-4x text-muted mb-3"></i>
+            <h4 class="text-muted">No Announcements</h4>
+            <p class="text-muted">Create your first announcement to notify residents</p>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Add Announcement Modal -->
+<div class="modal fade" id="addAnnouncementModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">New Announcement</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ url_for('admin_announcements') }}">
+                {{ form.hidden_tag() }}
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Title</label>
+                        {{ form.title(class="form-control", placeholder="Enter announcement title") }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Content</label>
+                        {{ form.content(class="form-control", rows="4", placeholder="Write your announcement here...") }}
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Category</label>
+                            {{ form.category(class="form-select") }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Priority</label>
+                            {{ form.priority(class="form-select") }}
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Post Announcement</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

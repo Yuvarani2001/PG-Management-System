@@ -1,0 +1,160 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Billing - Admin Dashboard{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-0">Mess Billing</h3>
+        <p class="text-muted mb-0">Create and manage bills</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- New Bill Form -->
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="fw-bold mb-0"><i class="fas fa-plus-circle me-2 text-primary"></i>Create New Bill</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('admin_billing') }}" id="billingForm">
+                    <div class="mb-3">
+                        <label class="form-label">Customer</label>
+                        <select name="user_id" class="form-select" required>
+                            <option value="">Select Customer</option>
+                            {% for customer in customers %}
+                            <option value="{{ customer.id }}">{{ customer.full_name or customer.username }} ({{ customer.email }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Add Items</label>
+                        <div class="row g-2" id="menuItems">
+                            {% for item in menu_items %}
+                            <div class="col-md-4 col-sm-6">
+                                <div class="menu-item-card p-2 border rounded" data-id="{{ item.id }}" data-name="{{ item.name }}" data-price="{{ item.price }}">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div>
+                                            <small class="fw-bold">{{ item.name }}</small>
+                                            <div class="text-primary">₹{{ item.price }}</div>
+                                        </div>
+                                        <div class="input-group input-group-sm" style="width: 90px;">
+                                            <button type="button" class="btn btn-outline-secondary" onclick="updateQuantity({{ item.id }}, -1)">-</button>
+                                            <input type="number" class="form-control text-center item-qty" id="qty-{{ item.id }}" value="0" min="0" readonly>
+                                            <button type="button" class="btn btn-outline-secondary" onclick="updateQuantity({{ item.id }}, 1)">+</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <input type="hidden" name="items" id="itemsData">
+                    
+                    <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                        <div>
+                            <h5 class="mb-0">Total: <span class="text-primary fw-bold" id="totalAmount">₹0.00</span></h5>
+                            <small class="text-muted">Tax (5%): <span id="taxAmount">₹0.00</span></small>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-lg" id="createBillBtn" disabled>
+                            <i class="fas fa-file-invoice-dollar me-2"></i>Create Bill
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recent Bills -->
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="fw-bold mb-0"><i class="fas fa-history me-2 text-info"></i>Recent Bills</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush">
+                    {% for bill in recent_bills %}
+                    <a href="{{ url_for('admin_bill_detail', bill_id=bill.id) }}" class="list-group-item list-group-item-action">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <small class="text-muted">{{ bill.bill_number }}</small>
+                                <div class="fw-bold">{{ bill.user.full_name or bill.user.username }}</div>
+                            </div>
+                            <div class="text-end">
+                                <div class="fw-bold text-primary">₹{{ "{:,.0f}".format(bill.total_amount) }}</div>
+                                <span class="badge bg-{{ 'success' if bill.payment_status == 'paid' else 'warning' }}">
+                                    {{ bill.payment_status|title }}
+                                </span>
+                            </div>
+                        </div>
+                    </a>
+                    {% else %}
+                    <div class="list-group-item text-center text-muted py-4">
+                        <i class="fas fa-receipt fa-2x mb-2"></i>
+                        <p class="mb-0">No bills yet</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const items = {};
+
+function updateQuantity(itemId, change) {
+    const qtyInput = document.getElementById(`qty-${itemId}`);
+    const card = document.querySelector(`[data-id="${itemId}"]`);
+    const price = parseFloat(card.dataset.price);
+    const name = card.dataset.name;
+    
+    let qty = parseInt(qtyInput.value) + change;
+    if (qty < 0) qty = 0;
+    qtyInput.value = qty;
+    
+    if (qty > 0) {
+        items[itemId] = {
+            menu_item_id: itemId,
+            name: name,
+            price: price,
+            quantity: qty
+        };
+        card.classList.add('border-primary', 'bg-light');
+    } else {
+        delete items[itemId];
+        card.classList.remove('border-primary', 'bg-light');
+    }
+    
+    updateTotal();
+}
+
+function updateTotal() {
+    let subtotal = 0;
+    for (const item of Object.values(items)) {
+        subtotal += item.price * item.quantity;
+    }
+    
+    const tax = subtotal * 0.05;
+    const total = subtotal + tax;
+    
+    document.getElementById('totalAmount').textContent = `₹${total.toFixed(2)}`;
+    document.getElementById('taxAmount').textContent = `₹${tax.toFixed(2)}`;
+    document.getElementById('itemsData').value = JSON.stringify(Object.values(items));
+    document.getElementById('createBillBtn').disabled = Object.keys(items).length === 0;
+}
+
+document.getElementById('billingForm').addEventListener('submit', function(e) {
+    if (Object.keys(items).length === 0) {
+        e.preventDefault();
+        alert('Please add at least one item to the bill');
+    }
+});
+</script>
+{% endblock %}

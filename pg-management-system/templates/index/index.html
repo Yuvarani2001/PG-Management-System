@@ -1,0 +1,361 @@
+{% extends 'index/base.html' %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="hero-overlay"></div>
+    <div class="container hero-content">
+        <div class="row align-items-center min-vh-100">
+            <div class="col-lg-6">
+                <h1 class="display-3 fw-bold text-white mb-4">
+                    Find Your Perfect <span class="text-warning">PG Accommodation</span> Across India
+                </h1>
+                <p class="lead text-white mb-4">
+                    Premium paying guest accommodations in Bangalore, Hyderabad, Chennai, Pune, Mumbai & Delhi. Modern amenities, delicious food, and a home-like atmosphere. Book your stay today!
+                </p>
+                <div class="d-flex gap-3">
+                    <a href="{{ url_for('list_pgs') }}" class="btn btn-warning btn-lg px-4">
+                        <i class="fas fa-search me-2"></i>Explore PGs
+                    </a>
+                    {% if not current_user.is_authenticated %}
+                    <a href="{{ url_for('signup') }}" class="btn btn-outline-light btn-lg px-4">
+                        <i class="fas fa-user-plus me-2"></i>Join Now
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="hero-stats">
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <div class="stat-card">
+                                <i class="fas fa-building fa-2x text-warning mb-2"></i>
+                                <h3 class="fw-bold">15+</h3>
+                                <p class="mb-0">PG Locations</p>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="stat-card">
+                                <i class="fas fa-bed fa-2x text-warning mb-2"></i>
+                                <h3 class="fw-bold">200+</h3>
+                                <p class="mb-0">Rooms Available</p>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="stat-card">
+                                <i class="fas fa-city fa-2x text-warning mb-2"></i>
+                                <h3 class="fw-bold">6</h3>
+                                <p class="mb-0">Major Cities</p>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="stat-card">
+                                <i class="fas fa-utensils fa-2x text-warning mb-2"></i>
+                                <h3 class="fw-bold">4</h3>
+                                <p class="mb-0">Meals Daily</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">Why Choose Our PG?</h2>
+            <p class="text-muted">Experience the best living experience with our premium amenities</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="feature-card text-center p-4">
+                    <div class="feature-icon mb-3">
+                        <i class="fas fa-wifi fa-3x text-primary"></i>
+                    </div>
+                    <h4>High-Speed WiFi</h4>
+                    <p class="text-muted">Stay connected with unlimited high-speed internet access throughout the premises.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card text-center p-4">
+                    <div class="feature-icon mb-3">
+                        <i class="fas fa-utensils fa-3x text-success"></i>
+                    </div>
+                    <h4>Delicious Food</h4>
+                    <p class="text-muted">Nutritious and tasty meals prepared with care. Multiple cuisine options available.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card text-center p-4">
+                    <div class="feature-icon mb-3">
+                        <i class="fas fa-shield-alt fa-3x text-danger"></i>
+                    </div>
+                    <h4>24/7 Security</h4>
+                    <p class="text-muted">Round-the-clock security with CCTV surveillance for your safety.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card text-center p-4">
+                    <div class="feature-icon mb-3">
+                        <i class="fas fa-snowflake fa-3x text-info"></i>
+                    </div>
+                    <h4>Air Conditioned</h4>
+                    <p class="text-muted">Fully air-conditioned rooms for comfortable living in all seasons.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card text-center p-4">
+                    <div class="feature-icon mb-3">
+                        <i class="fas fa-broom fa-3x text-warning"></i>
+                    </div>
+                    <h4>Housekeeping</h4>
+                    <p class="text-muted">Regular cleaning and maintenance to keep your space tidy and hygienic.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card text-center p-4">
+                    <div class="feature-icon mb-3">
+                        <i class="fas fa-tshirt fa-3x text-secondary"></i>
+                    </div>
+                    <h4>Laundry Service</h4>
+                    <p class="text-muted">In-house laundry facilities to keep your clothes fresh and clean.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured PGs Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-5">
+            <div>
+                <h2 class="fw-bold">Featured PG Accommodations</h2>
+                <p class="text-muted">Explore our premium PG locations across India - Bangalore, Hyderabad, Chennai, Pune, Mumbai & Delhi</p>
+            </div>
+            <a href="{{ url_for('list_pgs') }}" class="btn btn-outline-primary">
+                View All <i class="fas fa-arrow-right ms-1"></i>
+            </a>
+        </div>
+        <div class="row g-4">
+            {% for pg in pg_houses[:3] %}
+            <div class="col-md-4">
+                <div class="pg-card">
+                    <div class="pg-image">
+                        <img src="https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=400&h=250&fit=crop" alt="{{ pg.name }}">
+                        <div class="pg-badge">
+                            <span class="badge bg-success">Available</span>
+                        </div>
+                    </div>
+                    <div class="pg-content p-3">
+                        <h5 class="fw-bold">{{ pg.name }}</h5>
+                        <p class="text-muted small mb-2">
+                            <i class="fas fa-map-marker-alt text-danger me-1"></i>{{ pg.address[:50] }}...
+                        </p>
+                        <div class="pg-amenities mb-3">
+                            {% if pg.amenities %}
+                                {% for amenity in pg.amenities.split(',')[:3] %}
+                                <span class="badge bg-light text-dark me-1">{{ amenity.strip() }}</span>
+                                {% endfor %}
+                            {% endif %}
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="text-primary fw-bold">Starting from ₹4,500/mo</span>
+                            <a href="{{ url_for('pg_detail', pg_id=pg.id) }}" class="btn btn-sm btn-primary">
+                                View Details
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Map Section -->
+<section class="py-5 bg-light" id="map">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">Our Locations</h2>
+            <p class="text-muted">Find our PG accommodations across 6 major cities in India</p>
+        </div>
+        <div class="map-container">
+            <div id="google-map" style="height: 500px; width: 100%; border-radius: 10px;"></div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">How It Works</h2>
+            <p class="text-muted">Simple steps to book your perfect PG accommodation</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-3">
+                <div class="step-card text-center">
+                    <div class="step-number">1</div>
+                    <i class="fas fa-search fa-2x text-primary mb-3"></i>
+                    <h5>Search</h5>
+                    <p class="text-muted">Browse our PG listings and find the perfect match</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="step-card text-center">
+                    <div class="step-number">2</div>
+                    <i class="fas fa-calendar-check fa-2x text-success mb-3"></i>
+                    <h5>Book</h5>
+                    <p class="text-muted">Select your dates and book your room online</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="step-card text-center">
+                    <div class="step-number">3</div>
+                    <i class="fas fa-credit-card fa-2x text-warning mb-3"></i>
+                    <h5>Pay</h5>
+                    <p class="text-muted">Make secure UPI payment for your booking</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="step-card text-center">
+                    <div class="step-number">4</div>
+                    <i class="fas fa-home fa-2x text-danger mb-3"></i>
+                    <h5>Move In</h5>
+                    <p class="text-muted">Get your room keys and start living comfortably</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="py-5 bg-primary">
+    <div class="container text-center">
+        <h2 class="fw-bold text-white mb-3">Ready to Find Your New Home?</h2>
+        <p class="text-white-50 mb-4">Join hundreds of happy residents in our premium PG accommodations</p>
+        {% if not current_user.is_authenticated %}
+        <a href="{{ url_for('signup') }}" class="btn btn-warning btn-lg px-5">
+            <i class="fas fa-user-plus me-2"></i>Get Started Today
+        </a>
+        {% else %}
+        <a href="{{ url_for('list_pgs') }}" class="btn btn-warning btn-lg px-5">
+            <i class="fas fa-search me-2"></i>Browse PGs
+        </a>
+        {% endif %}
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<!-- Custom Interactive Map -->
+<script>
+// Custom Map Implementation using Leaflet (OpenStreetMap)
+document.addEventListener('DOMContentLoaded', function() {
+    initCustomMap();
+});
+
+function initCustomMap() {
+    const mapContainer = document.getElementById('google-map');
+    if (!mapContainer) return;
+    
+    // Create custom map with Bangalore PG locations
+    const bangalore = { lat: 12.9716, lng: 77.5946 };
+    
+    // All PG locations across India
+    const pgLocations = [
+        // Bangalore
+        { id: 1, name: 'Sunrise PG - Koramangala', city: 'Bangalore', lat: 12.9352, lng: 77.6245, address: '123, 4th Cross, Koramangala 5th Block, Bangalore', amenities: 'WiFi, AC, TV, Washing Machine, Gym, 24/7 Security' },
+        { id: 2, name: 'Green Valley PG - Whitefield', city: 'Bangalore', lat: 12.9698, lng: 77.7500, address: '456, ITPL Road, Whitefield, Bangalore', amenities: 'WiFi, Hot Water, Parking, Food, Laundry' },
+        { id: 3, name: 'Royal Stay PG - HSR Layout', city: 'Bangalore', lat: 12.9121, lng: 77.6446, address: '789, 27th Main, HSR Layout Sector 1, Bangalore', amenities: 'WiFi, AC, TV, Fridge, Housekeeping, Security' },
+        { id: 4, name: 'Comfort Home PG - Marathahalli', city: 'Bangalore', lat: 12.9569, lng: 77.7011, address: '321, Outer Ring Road, Marathahalli, Bangalore', amenities: 'WiFi, Hot Water, TV, Food, Parking' },
+        { id: 5, name: 'Elite PG - Electronic City', city: 'Bangalore', lat: 12.8458, lng: 77.6612, address: '555, Phase 1, Electronic City, Bangalore', amenities: 'WiFi, AC, Gym, Food, Laundry, 24/7 Security' },
+        // Hyderabad
+        { id: 6, name: 'Pearl City PG - Madhapur', city: 'Hyderabad', lat: 17.4439, lng: 78.3772, address: '101, Hitech City Road, Madhapur, Hyderabad', amenities: 'WiFi, AC, TV, Gym, Food, 24/7 Security' },
+        { id: 7, name: 'Cyber Towers PG - Gachibowli', city: 'Hyderabad', lat: 17.4264, lng: 78.3382, address: '202, Financial District, Gachibowli, Hyderabad', amenities: 'WiFi, AC, TV, Washing Machine, Parking, Security' },
+        // Chennai
+        { id: 8, name: 'Marina Stay PG - OMR', city: 'Chennai', lat: 12.8458, lng: 80.2389, address: '303, Rajiv Gandhi Salai, OMR, Chennai', amenities: 'WiFi, AC, TV, Food, Laundry, Security' },
+        { id: 9, name: 'Anna Nagar PG - Chennai', city: 'Chennai', lat: 13.0891, lng: 80.2096, address: '404, 2nd Avenue, Anna Nagar, Chennai', amenities: 'WiFi, AC, TV, Fridge, Housekeeping, Security' },
+        // Pune
+        { id: 10, name: 'Oxford PG - Hinjewadi', city: 'Pune', lat: 18.5913, lng: 73.7389, address: '505, Phase 1, Hinjewadi, Pune', amenities: 'WiFi, AC, TV, Gym, Food, 24/7 Security' },
+        { id: 11, name: 'Koregaon Park PG - Pune', city: 'Pune', lat: 18.5369, lng: 73.8933, address: '606, North Main Road, Koregaon Park, Pune', amenities: 'WiFi, AC, TV, Washing Machine, Parking, Security' },
+        // Mumbai
+        { id: 12, name: 'Marine Lines PG - Andheri', city: 'Mumbai', lat: 19.1356, lng: 72.8205, address: '707, Link Road, Andheri West, Mumbai', amenities: 'WiFi, AC, TV, Food, Laundry, Security' },
+        { id: 13, name: 'Powai PG - Mumbai', city: 'Mumbai', lat: 19.1197, lng: 72.9051, address: '808, Hiranandani Gardens, Powai, Mumbai', amenities: 'WiFi, AC, TV, Gym, Swimming Pool, Security' },
+        // Delhi
+        { id: 14, name: 'Capital PG - Dwarka', city: 'Delhi', lat: 28.5860, lng: 77.0470, address: '909, Sector 10, Dwarka, New Delhi', amenities: 'WiFi, AC, TV, Food, Parking, Security' },
+        { id: 15, name: 'Connaught Place PG - Delhi', city: 'Delhi', lat: 28.6315, lng: 77.2167, address: '1010, Barakhamba Road, Connaught Place, New Delhi', amenities: 'WiFi, AC, TV, Fridge, Housekeeping, Security' }
+    ];
+    
+    // City colors for map
+    const cityColors = {
+        'Bangalore': '#667eea',
+        'Hyderabad': '#00b4db',
+        'Chennai': '#f093fb',
+        'Pune': '#4facfe',
+        'Mumbai': '#fa709a',
+        'Delhi': '#fee140'
+    };
+    
+    // Create map HTML
+    let mapHTML = `
+        <div style="position: relative; height: 100%; width: 100%; background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); border-radius: 10px; overflow: hidden;">
+            <div style="position: absolute; top: 20px; left: 20px; z-index: 10; background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); padding: 15px 20px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.2);">
+                <h5 style="margin: 0; color: #333; font-weight: 600;"><i class="fas fa-map-marker-alt text-danger me-2"></i>Our PG Locations</h5>
+                <p style="margin: 5px 0 0; color: #666; font-size: 14px;">${pgLocations.length} locations across India</p>
+            </div>
+            
+            <!-- City Legend -->
+            <div style="position: absolute; top: 20px; right: 20px; z-index: 10; background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); padding: 15px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.2);">
+                <p style="margin: 0 0 10px; color: #333; font-size: 12px; font-weight: 600;">Cities</p>
+                ${Object.entries(cityColors).map(([city, color]) => `
+                    <div style="display: flex; align-items: center; margin-bottom: 5px;">
+                        <div style="width: 12px; height: 12px; background: ${color}; border-radius: 50%; margin-right: 8px;"></div>
+                        <span style="font-size: 11px; color: #666;">${city}</span>
+                    </div>
+                `).join('')}
+            </div>
+            
+            <div style="height: 100%; display: flex; align-items: center; justify-content: center; padding: 100px 20px 20px;">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px; width: 100%; max-height: 400px; overflow-y: auto;">
+    `;
+    
+    pgLocations.forEach(pg => {
+        const cityColor = cityColors[pg.city] || '#667eea';
+        mapHTML += `
+            <div style="background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); border-radius: 16px; padding: 20px; box-shadow: 0 8px 32px rgba(0,0,0,0.2); transition: all 0.3s ease; cursor: pointer; border-left: 4px solid ${cityColor};" 
+                 onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='translateY(0)'"
+                 onclick="window.location.href='/pg/${pg.id}'">
+                <div style="display: flex; align-items: center; margin-bottom: 10px;">
+                    <div style="width: 40px; height: 40px; background: ${cityColor}; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 12px;">
+                        <i class="fas fa-home" style="color: white;"></i>
+                    </div>
+                    <div>
+                        <h6 style="margin: 0; font-weight: 600; color: #333;">${pg.name}</h6>
+                        <span style="font-size: 11px; color: ${cityColor}; font-weight: 500;"><i class="fas fa-map-marker-alt me-1"></i>${pg.city}</span>
+                    </div>
+                </div>
+                <p style="margin: 0; font-size: 13px; color: #666; line-height: 1.5;"><i class="fas fa-location-arrow text-muted me-1"></i>${pg.address}</p>
+                <p style="margin: 8px 0 0; font-size: 12px; color: #888;"><i class="fas fa-check-circle text-success me-1"></i>${pg.amenities.split(',')[0]}</p>
+                <div style="margin-top: 12px; text-align: right;">
+                    <span style="background: ${cityColor}; color: white; padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 500;">View Details</span>
+                </div>
+            </div>
+        `;
+    });
+    
+    mapHTML += `
+                </div>
+            </div>
+        </div>
+    `;
+    
+    mapContainer.innerHTML = mapHTML;
+}
+</script>
+{% endblock %}

@@ -1,0 +1,526 @@
+{% extends 'index/base.html' %}
+
+{% block title %}Pay Bill - PG House & Mess{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <!-- Payment Card with Glass Effect -->
+                <div class="card payment-card glass-card">
+                    <div class="card-header bill-payment-header text-white text-center">
+                        <h4 class="fw-bold mb-0"><i class="fas fa-utensils me-2"></i>Pay Mess Bill</h4>
+                        <small class="text-white-50">100% Secure & Encrypted</small>
+                    </div>
+                    <div class="card-body p-4">
+                        <!-- Bill Summary -->
+                        <div class="bill-summary mb-4">
+                            <h5 class="fw-bold mb-3"><i class="fas fa-receipt me-2 text-success"></i>Bill Summary</h5>
+                            <div class="glass-bg p-3 rounded">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="text-muted"><i class="fas fa-file-invoice me-2"></i>Bill Number</span>
+                                    <span class="fw-bold">{{ bill.bill_number }}</span>
+                                </div>
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="text-muted"><i class="fas fa-calendar-alt me-2"></i>Date</span>
+                                    <span>{{ bill.bill_date.strftime('%d %b %Y') }}</span>
+                                </div>
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="text-muted"><i class="fas fa-list me-2"></i>Items</span>
+                                    <span>{{ bill.items|length }}</span>
+                                </div>
+                                <hr class="my-2">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="text-muted">Subtotal</span>
+                                    <span>₹{{ bill.subtotal }}</span>
+                                </div>
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="text-muted">Tax (5%)</span>
+                                    <span>₹{{ bill.tax_amount }}</span>
+                                </div>
+                                <hr class="my-2">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="fw-bold"><i class="fas fa-rupee-sign me-2"></i>Total Amount</span>
+                                    <span class="fw-bold fs-3 text-gradient-success">₹{{ "{:,.0f}".format(bill.total_amount) }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Indian Payment Methods -->
+                        <div class="payment-methods mb-4">
+                            <h5 class="fw-bold mb-3"><i class="fas fa-wallet me-2 text-success"></i>Select Payment Method</h5>
+                            
+                            <!-- UPI Section -->
+                            <div class="payment-section mb-3">
+                                <div class="payment-option active" id="upiOption" onclick="selectPayment('upi')">
+                                    <div class="d-flex align-items-center justify-content-between">
+                                        <div class="d-flex align-items-center">
+                                            <div class="payment-icon upi-icon me-3">
+                                                <i class="fas fa-mobile-alt fa-2x"></i>
+                                            </div>
+                                            <div>
+                                                <h6 class="fw-bold mb-0">UPI Payment</h6>
+                                                <small class="text-muted">Pay using any UPI app</small>
+                                            </div>
+                                        </div>
+                                        <div class="payment-check">
+                                            <i class="fas fa-check-circle fa-lg text-success"></i>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- UPI Apps Grid -->
+                                    <div class="upi-apps mt-3 pt-3 border-top">
+                                        <p class="small text-muted mb-2">Supported UPI Apps:</p>
+                                        <div class="row g-2">
+                                            <div class="col-3">
+                                                <div class="upi-app-logo active" onclick="selectUPIApp('gpay', event)">
+                                                    <div class="app-icon gpay-bg">
+                                                        <span class="app-text">GPay</span>
+                                                    </div>
+                                                    <small class="app-name">Google Pay</small>
+                                                    <i class="fas fa-check-circle check-icon"></i>
+                                                </div>
+                                            </div>
+                                            <div class="col-3">
+                                                <div class="upi-app-logo" onclick="selectUPIApp('phonepe', event)">
+                                                    <div class="app-icon phonepe-bg">
+                                                        <span class="app-text">PhonePe</span>
+                                                    </div>
+                                                    <small class="app-name">PhonePe</small>
+                                                    <i class="fas fa-check-circle check-icon"></i>
+                                                </div>
+                                            </div>
+                                            <div class="col-3">
+                                                <div class="upi-app-logo" onclick="selectUPIApp('paytm', event)">
+                                                    <div class="app-icon paytm-bg">
+                                                        <span class="app-text">Paytm</span>
+                                                    </div>
+                                                    <small class="app-name">Paytm</small>
+                                                    <i class="fas fa-check-circle check-icon"></i>
+                                                </div>
+                                            </div>
+                                            <div class="col-3">
+                                                <div class="upi-app-logo" onclick="selectUPIApp('upi', event)">
+                                                    <div class="app-icon upi-bg">
+                                                        <span class="app-text">BHIM</span>
+                                                    </div>
+                                                    <small class="app-name">BHIM UPI</small>
+                                                    <i class="fas fa-check-circle check-icon"></i>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Cards Section -->
+                            <div class="payment-section mb-3">
+                                <div class="payment-option" id="cardOption" onclick="selectPayment('card')">
+                                    <div class="d-flex align-items-center justify-content-between">
+                                        <div class="d-flex align-items-center">
+                                            <div class="payment-icon card-icon me-3">
+                                                <i class="fas fa-credit-card fa-2x"></i>
+                                            </div>
+                                            <div>
+                                                <h6 class="fw-bold mb-0">Credit/Debit Card</h6>
+                                                <small class="text-muted">Visa, Mastercard, RuPay</small>
+                                            </div>
+                                        </div>
+                                        <div class="payment-check">
+                                            <i class="fas fa-check-circle fa-lg text-success" style="display: none;"></i>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Card Logos -->
+                                    <div class="card-logos mt-2">
+                                        <span class="badge bg-light text-dark me-1"><i class="fab fa-cc-visa text-primary me-1"></i>Visa</span>
+                                        <span class="badge bg-light text-dark me-1"><i class="fab fa-cc-mastercard text-warning me-1"></i>Mastercard</span>
+                                        <span class="badge bg-light text-dark me-1"><i class="fas fa-credit-card text-success me-1"></i>RuPay</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Net Banking Section -->
+                            <div class="payment-section mb-3">
+                                <div class="payment-option" id="netbankingOption" onclick="selectPayment('netbanking')">
+                                    <div class="d-flex align-items-center justify-content-between">
+                                        <div class="d-flex align-items-center">
+                                            <div class="payment-icon bank-icon me-3">
+                                                <i class="fas fa-university fa-2x"></i>
+                                            </div>
+                                            <div>
+                                                <h6 class="fw-bold mb-0">Net Banking</h6>
+                                                <small class="text-muted">All major banks supported</small>
+                                            </div>
+                                        </div>
+                                        <div class="payment-check">
+                                            <i class="fas fa-check-circle fa-lg text-success" style="display: none;"></i>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Popular Banks -->
+                                    <div class="popular-banks mt-2">
+                                        <span class="badge bg-light text-dark me-1">SBI</span>
+                                        <span class="badge bg-light text-dark me-1">HDFC</span>
+                                        <span class="badge bg-light text-dark me-1">ICICI</span>
+                                        <span class="badge bg-light text-dark me-1">Axis</span>
+                                        <span class="badge bg-light text-dark">+50 more</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Wallets Section -->
+                            <div class="payment-section">
+                                <div class="payment-option" id="walletOption" onclick="selectPayment('wallet')">
+                                    <div class="d-flex align-items-center justify-content-between">
+                                        <div class="d-flex align-items-center">
+                                            <div class="payment-icon wallet-icon me-3">
+                                                <i class="fas fa-wallet fa-2x"></i>
+                                            </div>
+                                            <div>
+                                                <h6 class="fw-bold mb-0">Wallets</h6>
+                                                <small class="text-muted">Paytm, Mobikwik, Freecharge</small>
+                                            </div>
+                                        </div>
+                                        <div class="payment-check">
+                                            <i class="fas fa-check-circle fa-lg text-success" style="display: none;"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Security Badges -->
+                        <div class="security-badges text-center mb-4">
+                            <div class="row g-2">
+                                <div class="col-4">
+                                    <div class="security-badge">
+                                        <i class="fas fa-shield-alt text-success mb-1"></i>
+                                        <small class="d-block text-muted">PCI DSS<br>Compliant</small>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="security-badge">
+                                        <i class="fas fa-lock text-primary mb-1"></i>
+                                        <small class="d-block text-muted">256-bit<br>SSL</small>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="security-badge">
+                                        <i class="fas fa-check-circle text-info mb-1"></i>
+                                        <small class="d-block text-muted">RBI<br>Approved</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Pay Button -->
+                        <button id="payButton" class="btn btn-pay-success btn-lg w-100 mb-3">
+                            <i class="fas fa-lock me-2"></i>Pay ₹{{ "{:,.0f}".format(bill.total_amount) }}
+                        </button>
+                        
+                        <!-- Powered By -->
+                        <div class="text-center">
+                            <small class="text-muted">
+                                <i class="fas fa-shield-alt me-1 text-success"></i>Secured by <strong>Razorpay</strong>
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+/* Bill Payment Page Styles */
+.payment-card {
+    border: none;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+
+.bill-payment-header {
+    background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+    padding: 25px;
+}
+
+.text-gradient-success {
+    background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.glass-bg {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Payment Options */
+.payment-option {
+    background: rgba(255, 255, 255, 0.05);
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    border-radius: 15px;
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.payment-option:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(17, 153, 142, 0.5);
+    transform: translateY(-2px);
+}
+
+.payment-option.active {
+    background: rgba(17, 153, 142, 0.1);
+    border-color: #11998e;
+    box-shadow: 0 0 20px rgba(17, 153, 142, 0.3);
+}
+
+.payment-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.upi-icon {
+    background: linear-gradient(135deg, #00b4db 0%, #0083b0 100%);
+    color: white;
+}
+
+.card-icon {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    color: white;
+}
+
+.bank-icon {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    color: white;
+}
+
+.wallet-icon {
+    background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+    color: white;
+}
+
+/* UPI Apps Grid */
+.upi-apps {
+    display: none;
+}
+
+.payment-option.active .upi-apps {
+    display: block;
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.upi-app-logo {
+    text-align: center;
+    cursor: pointer;
+    padding: 10px 5px;
+    border-radius: 12px;
+    transition: all 0.3s ease;
+    position: relative;
+    border: 2px solid transparent;
+}
+
+.upi-app-logo:hover {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.upi-app-logo.active {
+    background: rgba(17, 153, 142, 0.1);
+    border-color: #11998e;
+}
+
+.app-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 8px;
+}
+
+.gpay-bg {
+    background: linear-gradient(135deg, #4285f4 0%, #34a853 50%, #fbbc04 75%, #ea4335 100%);
+}
+
+.phonepe-bg {
+    background: linear-gradient(135deg, #5f259f 0%, #7b3eb0 100%);
+}
+
+.paytm-bg {
+    background: linear-gradient(135deg, #00baf2 0%, #002e6e 100%);
+}
+
+.upi-bg {
+    background: linear-gradient(135deg, #1a5ba6 0%, #2d7bc9 100%);
+}
+
+.app-text {
+    color: white;
+    font-size: 10px;
+    font-weight: bold;
+}
+
+.app-name {
+    display: block;
+    color: #aaa;
+    font-size: 11px;
+}
+
+.check-icon {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    color: #11998e;
+    font-size: 14px;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.upi-app-logo.active .check-icon {
+    opacity: 1;
+}
+
+/* Pay Button */
+.btn-pay-success {
+    background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+    border: none;
+    color: white;
+    padding: 18px;
+    font-size: 1.2rem;
+    font-weight: 600;
+    border-radius: 12px;
+    transition: all 0.3s ease;
+    box-shadow: 0 10px 30px rgba(17, 153, 142, 0.4);
+}
+
+.btn-pay-success:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 15px 40px rgba(17, 153, 142, 0.5);
+    color: white;
+}
+
+/* Security Badges */
+.security-badge {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    padding: 15px 10px;
+    text-align: center;
+}
+
+.security-badge i {
+    font-size: 1.5rem;
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Razorpay Checkout -->
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+let selectedPaymentMethod = 'upi';
+let selectedUPIApp = 'gpay';
+
+function selectPayment(method) {
+    selectedPaymentMethod = method;
+    
+    // Update UI
+    document.querySelectorAll('.payment-option').forEach(option => {
+        option.classList.remove('active');
+        const checkIcon = option.querySelector('.payment-check i');
+        if (checkIcon) checkIcon.style.display = 'none';
+    });
+    
+    const selectedOption = document.getElementById(method + 'Option');
+    if (selectedOption) {
+        selectedOption.classList.add('active');
+        const checkIcon = selectedOption.querySelector('.payment-check i');
+        if (checkIcon) checkIcon.style.display = 'inline';
+    }
+}
+
+function selectUPIApp(app, event) {
+    event.stopPropagation();
+    selectedUPIApp = app;
+    
+    // Update UI
+    document.querySelectorAll('.upi-app-logo').forEach(logo => {
+        logo.classList.remove('active');
+    });
+    event.currentTarget.classList.add('active');
+}
+
+document.getElementById('payButton').addEventListener('click', function() {
+    const options = {
+        key: '{{ razorpay_key_id }}',
+        amount: {{ bill.total_amount * 100 }},
+        currency: 'INR',
+        name: 'PG House & Mess',
+        description: 'Mess Bill - {{ bill.bill_number }}',
+        order_id: '{{ bill.order_id }}',
+        method: selectedPaymentMethod === 'upi' ? 'upi' : undefined,
+        handler: function(response) {
+            // Verify payment
+            fetch('/payment/bill/verify', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    razorpay_payment_id: response.razorpay_payment_id,
+                    razorpay_order_id: response.razorpay_order_id,
+                    razorpay_signature: response.razorpay_signature
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Payment successful!');
+                    window.location.href = '{{ url_for('customer_bills') }}';
+                } else {
+                    alert('Payment verification failed: ' + data.message);
+                }
+            })
+            .catch(error => {
+                alert('Error verifying payment: ' + error);
+            });
+        },
+        prefill: {
+            name: '{{ current_user.full_name or current_user.username }}',
+            email: '{{ current_user.email }}',
+            contact: '{{ current_user.phone or '' }}',
+            method: selectedPaymentMethod === 'upi' ? 'upi' : undefined
+        },
+        theme: {
+            color: '#11998e'
+        },
+        modal: {
+            ondismiss: function() {
+                console.log('Payment modal closed');
+            }
+        }
+    };
+    
+    const rzp = new Razorpay(options);
+    rzp.open();
+});
+</script>
+{% endblock %}

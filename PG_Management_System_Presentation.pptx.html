@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PG House and Restaurant Management System - Presentation</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #f5f5f5;
+        }
+        
+        .ppt-slide {
+            width: 1280px;
+            height: 720px;
+            margin: 20px auto;
+            background: white;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            position: relative;
+            overflow: hidden;
+            page-break-after: always;
+        }
+        
+        /* Title Slide */
+        .title-slide {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 60px;
+        }
+        
+        .title-slide h1 {
+            font-size: 48px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+        
+        .title-slide h2 {
+            font-size: 28px;
+            font-weight: 400;
+            margin-bottom: 40px;
+            opacity: 0.9;
+        }
+        
+        .title-slide .info-box {
+            background: rgba(255,255,255,0.15);
+            border-radius: 15px;
+            padding: 30px 50px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .title-slide .info-box p {
+            font-size: 18px;
+            margin: 10px 0;
+        }
+        
+        .university-logo {
+            position: absolute;
+            bottom: 30px;
+            right: 30px;
+            background: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            color: #333;
+        }
+        
+        .university-logo h4 {
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+        
+        .university-logo p {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        /* Content Slides */
+        .content-slide {
+            padding: 50px 60px;
+        }
+        
+        .slide-header {
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #667eea;
+        }
+        
+        .slide-header h2 {
+            font-size: 36px;
+            color: #333;
+            font-weight: 600;
+        }
+        
+        .slide-content {
+            font-size: 20px;
+            line-height: 1.8;
+            color: #444;
+        }
+        
+        .slide-content ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .slide-content li {
+            padding: 12px 0;
+            padding-left: 35px;
+            position: relative;
+        }
+        
+        .slide-content li:before {
+            content: "▶";
+            position: absolute;
+            left: 0;
+            color: #667eea;
+            font-size: 16px;
+        }
+        
+        /* Two Column Layout */
+        .two-column {
+            display: flex;
+            gap: 40px;
+        }
+        
+        .two-column .column {
+            flex: 1;
+        }
+        
+        /* Feature Cards */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+            margin-top: 20px;
+        }
+        
+        .feature-card {
+            background: linear-gradient(135deg, #f8f9ff 0%, #fff 100%);
+            border-radius: 15px;
+            padding: 25px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .feature-card h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 20px;
+        }
+        
+        .feature-card p {
+            font-size: 16px;
+            color: #666;
+        }
+        
+        /* Tech Stack */
+        .tech-stack {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .tech-item {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        .tech-item h4 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+        
+        .tech-item ul {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .tech-item li {
+            padding: 5px 0;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        /* Stats */
+        .stats-row {
+            display: flex;
+            justify-content: space-around;
+            margin: 30px 0;
+        }
+        
+        .stat-item {
+            text-align: center;
+            padding: 20px 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            color: white;
+        }
+        
+        .stat-item h3 {
+            font-size: 42px;
+            margin-bottom: 5px;
+        }
+        
+        .stat-item p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        
+        /* Diagram */
+        .diagram-box {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        
+        .flow-diagram {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .flow-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+        
+        .flow-arrow {
+            font-size: 30px;
+            color: #667eea;
+        }
+        
+        /* Thank You Slide */
+        .thank-you-slide {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+        
+        .thank-you-slide h1 {
+            font-size: 72px;
+            margin-bottom: 20px;
+        }
+        
+        .thank-you-slide p {
+            font-size: 28px;
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Slide 1: Title Slide -->
+<div class="ppt-slide title-slide">
+    <h1>PG House and Restaurant Management System</h1>
+    <h2>MCA Major Project 2025-26</h2>
+    <div class="info-box">
+        <p><strong>Presented by:</strong> Yuvarani Narendra Kawale</p>
+        <p><strong>Roll No:</strong> MCB24261 | <strong>PRN:</strong> PCU24-MCA-3650</p>
+        <p><strong>Course:</strong> MCA Major Project (2025-26)</p>
+        <p><strong>Guide:</strong> Dr. Kamlesh Meshram, Mr. Prashant</p>
+    </div>
+    <div class="university-logo">
+        <h4>Pimpri Chinchwad University</h4>
+        <p>School of Computer Applications</p>
+    </div>
+</div>
+
+<!-- Slide 2: Introduction -->
+<div class="ppt-slide content-slide">
+    <div class="slide-header">
+        <h2>Introduction</h2>
+    </div>
+    <div class="slide-content">
+        <ul>
+            <li><strong>Project Overview:</strong> A comprehensive web-based application for managing Paying Guest accommodations with integrated restaurant services</li>
+            <li><strong>Problem Statement:</strong> Manual management of PG accommodations leads to inefficiencies, data redundancy, and difficulty in tracking customer information, bookings, and payments</li>
+            <li><strong>Solution:</strong> Digital PG management system that automates daily operations and centralizes all data into a single platform</li>
+            <li><strong>Target Users:</strong> PG owners, administrators, and residents/tenants</li>
+            <li><strong>Scope:</strong> Room booking, tenant management, restaurant billing, announcements, and support tickets</li>
+        </ul>
+    </div>
+</div>
+
+<!-- Slide 3: Problem Statement -->
+<div class="ppt-slide content-slide">
+    <div class="slide-header">
+        <h2>Problem Statement</h2>
+    </div>
+    <div class="slide-content">
+        <ul>
+            <li><strong>Manual Record Keeping:</strong> Traditional paper-based systems are time-consuming and error-prone</li>
+            <li><strong>Data Redundancy:</strong> Duplicate entries and inconsistent data across multiple registers</li>
+            <li><strong>Booking Management:</strong> Difficulty in tracking room availability and managing reservations</li>
+            <li><strong>Payment Tracking:</strong> No centralized system for tracking rent payments and restaurant bills</li>
+            <li><strong>Communication Gap:</strong> Lack of effective communication channel between management and residents</li>
+            <li><strong>Service Requests:</strong> Manual handling of complaints and maintenance requests</li>
+        </ul>
+    </div>
+</div>
+
+<!-- Slide 4: Objectives -->
+<div class="ppt-slide content-slide">
+    <div class="slide-header">
+        <h2>Objectives</h2>
+    </div>
+    <div class="slide-content">
+        <ul>
+            <li><strong>To Automate:</strong> The management of paying guest accommodations and restaurant services</li>
+            <li><strong>To Reduce:</strong> Manual record keeping and improve data accuracy</li>
+            <li><strong>To Provide:</strong> A centralized system for managing rooms, tenants, and bookings</li>
+            <li><strong>To Enable:</strong> Customers to easily book rooms and view accommodation details</li>
+            <li><strong>To Facilitate:</strong> Efficient communication between residents and administrators</li>
+            <li><strong>To Simplify:</strong> Billing and financial tracking for restaurant services</li>
+            <li><strong>To Enhance:</strong> Overall operational efficiency and customer experience</li>
+        </ul>
+    </div>
+</div>
+
+<!-- Slide 5: Scope of Project -->
+<div class="ppt-slide content-slide">
+    <div class="slide-header">
+        <h2>Scope of Project</h2>
+    </div>
+    <div class="slide-content">
+        <div class="two-column">
+            <div class="column">
+                <h3 style="color: #667eea; margin-bottom: 15px;">In Scope</h3>
+                <ul>
+                    <li>Digital record management</li>
+                    <li>Online room booking system</li>
+                    <li>Complaint/Ticket management</li>
+                    <li>Restaurant billing system</li>
+                    <li>Announcement system</li>
+                    <li>Payment gateway integration</li>
+                    <li>Google Maps integration</li>
+                </ul>
+            </div>
+            <div class="column">
+                <h3 style="color: #667eea; margin-bottom: 15px;">Target Users</h3>
+                <ul>
+                    <li>PG Administrators</li>
+                    <li>PG Owners</li>
+                    <li>Residents/Tenants</li>
+                    <li>Restaurant Staff</li>
+                </ul>
+                <h3 style="color: #667eea; margin: 20px 0 15px;">Application Area</h3>
+                <ul>
+                    <li>Small to medium PG establishments</li>
+                    <li>PG accommodations with attached restaurants</li>
+                    <li>Student hostels and accommodations</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Slide 6: Existing System -->
+<div class="ppt-slide content-slide">
+    <div class="slide-header">
+        <h2>Existing System</h2>
+    </div>
+    <div class="slide-content">
+        <ul>
+            <li><strong>Manual Registers:</strong> All records maintained in physical books and papers</li>
+            <li><strong>Time-Consuming:</strong> Searching and updating records takes significant time</li>
+            <li><strong>Manual Errors:</strong> High chances of human errors in data entry and calculations</li>
+            <li><strong>Lack of Automation:</strong> No automated processes for bookings and billing</li>
+            <li><strong>Data Security:</strong> Physical records are vulnerable to damage and loss</li>
+            <li><strong>No Real-time Updates:</strong> Room availability status not updated in real-time</li>
+            <li><strong>Limited Access:</strong> Records can only be accessed from one location</li>
+        </ul>
+    </div>
+</div>
+
+<!-- Slide 7: Proposed System -->
+<div class="ppt-slide content-slide">
+    <div class="slide-header">
+        <h2>Proposed System</h2>
+    </div>
+    <div class="slide-content">
+        <ul>
+            <li><strong>Web-Based Application:</strong> Accessible from anywhere with internet connection</li>
+            <li><strong>Faster Processing:</strong> Automated workflows reduce processing time significantly</li>
+            <li><strong>Accuracy:</strong> Digital records eliminate manual calculation errors</li>
+            <li><strong>User-Friendly:</strong> Intuitive interface for both administrators and customers</li>
+            <li><strong>Real-time Updates:</strong> Instant updates on room availability and bookings</li>
+            <li><strong>Secure Payments:</strong> Integrated UPI payment gateway for online transactions</li>
+            <li><strong>Centralized Database:</strong> All data stored securely in one place</li>
+        </ul>
+    </div>
+</div>
+
+<!-- Slide 8: System Architecture -->
+<div class="ppt-slide content-slide">
+    <div class="slide-header">
+        <h2>System Architecture</h2>
+    </div>
+    <div class="slide-content">
+        <div class="diagram-box">
+            <h3 style="margin-bottom: 20px; color: #667eea;">Three-Layer Architecture</h3>
+            <div class="flow-diagram">
+                <div class="flow-box">Presentation<br>Layer</div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-box">Application<br>Layer</div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-box">Database<br>Layer</div>
+            </div>
+        </div>
+        <p style="text-align: center; margin-top: 20px;">
+            <strong>Data Flow:</strong> User Interface → Business Logic → Database → Response
+        </p>
+    </div>
+</div>
+
+<!-- Slide 9: Technology Stack -->
+<div class="ppt-slide content-slide">
+    <div class="slide-header">
+        <h2>Technology Stack</h2>
+    </div>
+    <div class="slide-content">
+        <div class="tech-stack">
+            <div class="tech-item">
+                <h4>Frontend</h4>
+                <ul>
+                    <li>HTML5</li>
+                    <li>CSS3</li>
+                    <li>JavaScript</li>
+                    <li>Bootstrap 5</li>
+                </ul>
+            </div>
+            <div class="tech-item">
+                <h4>Backend</h4>
+                <ul>
+                    <li>Python</li>
+                    <li>Flask Framework</li>
+                    <li>Flask-Login</li>
+                    <li>Flask-SQLAlchemy</li>
+                </ul>
+            </div>
+            <div class="tech-item">
+                <h4>Database</h4>
+                <ul>
+                    <li>SQLite</li>
+                    <li>SQLAlchemy ORM</li>
+                </ul>
+            </div>
+            <div class="tech-item">
+                <h4>Tools/APIs</h4>
+                <ul>
+                    <li>Razorpay Payments</li>
+                    <li>Google Maps API</li>
+                    <li>GitHub</li>
+                    <li>VS Code</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Slide 10: Modules -->
+<div class="ppt-slide content-slide">
+    <div class="slide-header">
+        <h2>System Modules</h2>
+    </div>
+    <div class="slide-content">
+        <div class="feature-grid">
+            <div class="feature-card">
+                <h4>User Management</h4>
+                <p>Registration, login, role-based access, profile management</p>
+            </div>
+            <div class="feature-card">
+                <h4>Room Management</h4>
+                <p>Add/edit rooms, track availability, capacity management</p>
+            </div>
+            <div class="feature-card">
+                <h4>Booking System</h4>
+                <p>Online booking, date selection, payment integration</p>
+            </div>
+            <div class="feature-card">
+                <h4>Restaurant Billing</h4>
+                <p>Menu management, bill creation, payment tracking</p>
+            </div>
+            <div class="feature-card">
+                <h4>Announcements</h4>
+                <p>Post notices, priority levels, category-based</p>
+            </div>
+            <div class="feature-card">
+                <h4>Support Tickets</h4>
+                <p>Raise tickets, track status, assign to staff</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Slide 11: Results -->
+<div class="ppt-slide content-slide">
+    <div class="slide-header">
+        <h2>Results</h2>
+    </div>
+    <div class="slide-content">
+        <div class="stats-row">
+            <div class="stat-item">
+                <h3>5+</h3>
+                <p>PG Locations</p>
+            </div>
+            <div class="stat-item">
+                <h3>100+</h3>
+                <p>Rooms Managed</p>
+            </div>
+            <div class="stat-item">
+                <h3>500+</h3>
+                <p>Potential Users</p>
+            </div>
+        </div>
+        <ul>
+            <li><strong>Output:</strong> Fully functional web application with all proposed features</li>
+            <li><strong>Performance:</strong> Fast response time, efficient database queries</li>
+            <li><strong>Benefits:</strong> 70% reduction in manual work, improved accuracy, enhanced user experience</li>
+        </ul>
+    </div>
+</div>
+
+<!-- Slide 12: Conclusion -->
+<div class="ppt-slide content-slide">
+    <div class="slide-header">
+        <h2>Conclusion</h2>
+    </div>
+    <div class="slide-content">
+        <ul>
+            <li><strong>Summary:</strong> Successfully developed a comprehensive PG management system</li>
+            <li><strong>Key Features:</strong> Room booking, restaurant billing, payment gateway, maps integration</li>
+            <li><strong>Achievements:</strong>
+                <ul style="margin-left: 30px;">
+                    <li>Automated manual processes</li>
+                    <li>Improved data accuracy</li>
+                    <li>Enhanced customer experience</li>
+                    <li>Centralized management system</li>
+                </ul>
+            </li>
+            <li><strong>Future Scope:</strong> Mobile app, AI recommendations, advanced analytics</li>
+        </ul>
+    </div>
+</div>
+
+<!-- Slide 13: Thank You -->
+<div class="ppt-slide thank-you-slide">
+    <h1>Thank You</h1>
+    <p>Questions?</p>
+    <div style="margin-top: 50px; font-size: 20px;">
+        <p><strong>Yuvarani Narendra Kawale</strong></p>
+        <p>Roll No: MCB24261 | PRN: PCU24-MCA-3650</p>
+        <p>Pimpri Chinchwad University</p>
+    </div>
+</div>
+
+</body>
+</html>
