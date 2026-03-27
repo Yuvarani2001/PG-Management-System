@@ -1,0 +1,158 @@
+{% extends 'customer/base.html' %}
+
+{% block title %}Browse Rooms - Customer Portal{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-0">Browse Rooms</h3>
+        <p class="text-muted mb-0">Find your perfect accommodation</p>
+    </div>
+</div>
+
+<!-- Filter Section -->
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">PG Location</label>
+                <select class="form-select" id="pgFilter">
+                    <option value="">All Locations</option>
+                    {% for pg in pg_houses %}
+                    <option value="{{ pg.id }}">{{ pg.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Room Type</label>
+                <select class="form-select" id="typeFilter">
+                    <option value="">All Types</option>
+                    <option value="single">Single Occupancy</option>
+                    <option value="double">Double Sharing</option>
+                    <option value="triple">Triple Sharing</option>
+                    <option value="dormitory">Dormitory</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Price Range</label>
+                <select class="form-select" id="priceFilter">
+                    <option value="">All Prices</option>
+                    <option value="0-5000">Below ₹5,000</option>
+                    <option value="5000-8000">₹5,000 - ₹8,000</option>
+                    <option value="8000+">Above ₹8,000</option>
+                </select>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Rooms Grid -->
+<div class="row g-4" id="roomsGrid">
+    {% for room in rooms %}
+    <div class="col-md-6 col-lg-4 room-card-wrapper" 
+         data-pg="{{ room.pg_house_id }}" 
+         data-type="{{ room.room_type }}"
+         data-price="{{ room.rent_per_month }}">
+        <div class="card room-card h-100 {% if not room.is_available %}opacity-50{% endif %}">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span class="badge bg-primary">{{ room.room_type|title }}</span>
+                {% if room.is_available %}
+                <span class="badge bg-success">Available</span>
+                {% else %}
+                <span class="badge bg-secondary">Occupied</span>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                <h5 class="fw-bold mb-2">Room {{ room.room_number }}</h5>
+                <p class="text-muted small mb-3">
+                    <i class="fas fa-building me-1"></i>{{ room.pg_house.name }}
+                </p>
+                
+                <div class="room-price mb-3">
+                    <span class="h3 fw-bold text-primary">₹{{ "{:,.0f}".format(room.rent_per_month) }}</span>
+                    <small class="text-muted">/month</small>
+                </div>
+                
+                <div class="room-details mb-3">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted"><i class="fas fa-bed me-2"></i>Capacity</span>
+                        <span class="fw-bold">{{ room.capacity }} persons</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted"><i class="fas fa-user-check me-2"></i>Occupied</span>
+                        <span class="fw-bold">{{ room.occupied_beds }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span class="text-muted"><i class="fas fa-money-bill me-2"></i>Deposit</span>
+                        <span class="fw-bold">₹{{ "{:,.0f}".format(room.deposit_amount) }}</span>
+                    </div>
+                </div>
+                
+                {% if room.amenities %}
+                <div class="room-amenities">
+                    {% for amenity in room.amenities.split(',')[:3] %}
+                    <span class="badge bg-light text-dark me-1">{{ amenity.strip() }}</span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+            <div class="card-footer bg-white">
+                {% if room.is_available %}
+                <a href="{{ url_for('customer_book_room', room_id=room.id) }}" class="btn btn-success w-100">
+                    <i class="fas fa-calendar-check me-2"></i>Book Now
+                </a>
+                {% else %}
+                <button class="btn btn-secondary w-100" disabled>
+                    <i class="fas fa-times-circle me-2"></i>Not Available
+                </button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12">
+        <div class="text-center py-5">
+            <i class="fas fa-bed fa-4x text-muted mb-3"></i>
+            <h4 class="text-muted">No Rooms Available</h4>
+            <p class="text-muted">Please check back later for available rooms</p>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Filter functionality
+document.getElementById('pgFilter').addEventListener('change', filterRooms);
+document.getElementById('typeFilter').addEventListener('change', filterRooms);
+document.getElementById('priceFilter').addEventListener('change', filterRooms);
+
+function filterRooms() {
+    const pgFilter = document.getElementById('pgFilter').value;
+    const typeFilter = document.getElementById('typeFilter').value;
+    const priceFilter = document.getElementById('priceFilter').value;
+    
+    const rooms = document.querySelectorAll('.room-card-wrapper');
+    
+    rooms.forEach(room => {
+        const pg = room.dataset.pg;
+        const type = room.dataset.type;
+        const price = parseInt(room.dataset.price);
+        
+        let show = true;
+        
+        if (pgFilter && pg !== pgFilter) show = false;
+        if (typeFilter && type !== typeFilter) show = false;
+        if (priceFilter) {
+            if (priceFilter === '0-5000' && price >= 5000) show = false;
+            if (priceFilter === '5000-8000' && (price < 5000 || price > 8000)) show = false;
+            if (priceFilter === '8000+' && price <= 8000) show = false;
+        }
+        
+        room.style.display = show ? '' : 'none';
+    });
+}
+</script>
+{% endblock %}

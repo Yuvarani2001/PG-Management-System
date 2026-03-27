@@ -1,0 +1,128 @@
+{% extends 'customer/base.html' %}
+
+{% block title %}Book Room - Customer Portal{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-0">Book Room</h3>
+        <p class="text-muted mb-0">Complete your booking for Room {{ room.room_number }}</p>
+    </div>
+    <a href="{{ url_for('customer_rooms') }}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left me-2"></i>Back to Rooms
+    </a>
+</div>
+
+<div class="row g-4">
+    <!-- Room Details -->
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="fw-bold mb-0">Room Details</h5>
+            </div>
+            <div class="card-body">
+                <h4 class="fw-bold">Room {{ room.room_number }}</h4>
+                <p class="text-muted">
+                    <i class="fas fa-building me-1"></i>{{ room.pg_house.name }}
+                </p>
+                
+                <hr>
+                
+                <div class="mb-3">
+                    <small class="text-muted">Room Type</small>
+                    <p class="fw-bold mb-0">{{ room.room_type|title }} Sharing</p>
+                </div>
+                
+                <div class="mb-3">
+                    <small class="text-muted">Monthly Rent</small>
+                    <p class="fw-bold text-primary mb-0">₹{{ "{:,.0f}".format(room.rent_per_month) }}</p>
+                </div>
+                
+                <div class="mb-3">
+                    <small class="text-muted">Security Deposit</small>
+                    <p class="fw-bold mb-0">₹{{ "{:,.0f}".format(room.deposit_amount) }}</p>
+                </div>
+                
+                <div class="mb-3">
+                    <small class="text-muted">Capacity</small>
+                    <p class="fw-bold mb-0">{{ room.capacity }} persons</p>
+                </div>
+                
+                {% if room.amenities %}
+                <div class="mb-3">
+                    <small class="text-muted">Amenities</small>
+                    <div class="mt-1">
+                        {% for amenity in room.amenities.split(',') %}
+                        <span class="badge bg-light text-dark me-1">{{ amenity.strip() }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Booking Form -->
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="fw-bold mb-0">Booking Information</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('customer_book_room', room_id=room.id) }}">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">
+                                <i class="fas fa-calendar-check me-1"></i>Check-in Date
+                            </label>
+                            {{ form.check_in_date(class="form-control", type="date", min=now.strftime('%Y-%m-%d')) }}
+                            {% if form.check_in_date.errors %}
+                                <div class="text-danger small">
+                                    {% for error in form.check_in_date.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">
+                                <i class="fas fa-calendar-times me-1"></i>Check-out Date (Optional)
+                            </label>
+                            {{ form.check_out_date(class="form-control", type="date") }}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">
+                            <i class="fas fa-users me-1"></i>Number of Occupants
+                        </label>
+                        {{ form.number_of_occupants(class="form-control", min=1, max=room.capacity - room.occupied_beds) }}
+                        <div class="form-text">Maximum {{ room.capacity - room.occupied_beds }} occupants allowed</div>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <h6 class="fw-bold"><i class="fas fa-info-circle me-2"></i>Booking Summary</h6>
+                        <div class="row mt-2">
+                            <div class="col-md-6">
+                                <p class="mb-1">Monthly Rent: <span class="fw-bold">₹{{ "{:,.0f}".format(room.rent_per_month) }}</span></p>
+                                <p class="mb-1">Security Deposit: <span class="fw-bold">₹{{ "{:,.0f}".format(room.deposit_amount) }}</span></p>
+                            </div>
+                            <div class="col-md-6">
+                                <p class="mb-1">First Month Rent: <span class="fw-bold">₹{{ "{:,.0f}".format(room.rent_per_month) }}</span></p>
+                                <p class="mb-0 fw-bold text-primary">Total Payable: ₹{{ "{:,.0f}".format(room.rent_per_month + room.deposit_amount) }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="fas fa-credit-card me-2"></i>Proceed to Payment
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
