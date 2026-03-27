@@ -1,0 +1,268 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Admin Dashboard - PG House & Restaurant{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-0">Dashboard</h3>
+        <p class="text-muted mb-0">Welcome back, {{ current_user.full_name or current_user.username }}!</p>
+    </div>
+    <div>
+        <span class="badge bg-primary fs-6">
+            <i class="fas fa-calendar me-1"></i>{{ now.strftime('%B %d, %Y') }}
+        </span>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-md-6 col-lg-3">
+        <div class="stat-card bg-primary">
+            <div class="stat-icon">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="stat-info">
+                <h3 class="stat-number">{{ stats.total_users }}</h3>
+                <p class="stat-label">Total Users</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="stat-card bg-success">
+            <div class="stat-icon">
+                <i class="fas fa-bed"></i>
+            </div>
+            <div class="stat-info">
+                <h3 class="stat-number">{{ stats.total_rooms }}</h3>
+                <p class="stat-label">Total Rooms</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="stat-card bg-warning">
+            <div class="stat-icon">
+                <i class="fas fa-door-open"></i>
+            </div>
+            <div class="stat-info">
+                <h3 class="stat-number">{{ stats.available_rooms }}</h3>
+                <p class="stat-label">Available Rooms</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="stat-card bg-info">
+            <div class="stat-icon">
+                <i class="fas fa-calendar-check"></i>
+            </div>
+            <div class="stat-info">
+                <h3 class="stat-number">{{ stats.active_bookings }}</h3>
+                <p class="stat-label">Active Bookings</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Revenue & Tickets -->
+<div class="row g-4 mb-4">
+    <div class="col-md-6">
+        <div class="stat-card bg-danger">
+            <div class="stat-icon">
+                <i class="fas fa-ticket-alt"></i>
+            </div>
+            <div class="stat-info">
+                <h3 class="stat-number">{{ stats.open_tickets }}</h3>
+                <p class="stat-label">Open Tickets</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="stat-card bg-dark">
+            <div class="stat-icon">
+                <i class="fas fa-rupee-sign"></i>
+            </div>
+            <div class="stat-info">
+                <h3 class="stat-number">₹{{ "{:,.0f}".format(stats.total_revenue) }}</h3>
+                <p class="stat-label">Total Revenue</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="fw-bold mb-0"><i class="fas fa-chart-bar me-2 text-primary"></i>Revenue Overview</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="revenueChart" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="fw-bold mb-0"><i class="fas fa-chart-pie me-2 text-success"></i>Room Status</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="roomChart" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activity -->
+<div class="row g-4">
+    <!-- Recent Bookings -->
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="fw-bold mb-0"><i class="fas fa-calendar-check me-2 text-primary"></i>Recent Bookings</h5>
+                <a href="{{ url_for('admin_bookings') }}" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>User</th>
+                                <th>Room</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for booking in recent_bookings %}
+                            <tr>
+                                <td>{{ booking.user.full_name or booking.user.username }}</td>
+                                <td>{{ booking.room.room_number }}</td>
+                                <td>₹{{ "{:,.0f}".format(booking.total_amount or 0) }}</td>
+                                <td>
+                                    <span class="badge bg-{{ 'success' if booking.payment_status == 'paid' else 'warning' }}">
+                                        {{ booking.payment_status|title }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-3">No recent bookings</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recent Tickets -->
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="fw-bold mb-0"><i class="fas fa-ticket-alt me-2 text-danger"></i>Recent Tickets</h5>
+                <a href="{{ url_for('admin_tickets') }}" class="btn btn-sm btn-outline-danger">View All</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Title</th>
+                                <th>Category</th>
+                                <th>Priority</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ticket in recent_tickets %}
+                            <tr>
+                                <td>{{ ticket.title[:30] }}{% if ticket.title|length > 30 %}...{% endif %}</td>
+                                <td>{{ ticket.category|title }}</td>
+                                <td>
+                                    <span class="badge bg-{{ 'danger' if ticket.priority == 'urgent' else 'warning' if ticket.priority == 'high' else 'info' }}">
+                                        {{ ticket.priority|title }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-{{ 'success' if ticket.status == 'resolved' else 'warning' if ticket.status == 'in_progress' else 'secondary' }}">
+                                        {{ ticket.status|replace('_', ' ')|title }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-3">No recent tickets</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Revenue Chart
+const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+new Chart(revenueCtx, {
+    type: 'line',
+    data: {
+        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+        datasets: [{
+            label: 'Revenue (₹)',
+            data: [45000, 52000, 48000, 61000, 55000, {{ stats.total_revenue }}],
+            borderColor: '#0d6efd',
+            backgroundColor: 'rgba(13, 110, 253, 0.1)',
+            fill: true,
+            tension: 0.4
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                display: false
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: {
+                    callback: function(value) {
+                        return '₹' + value.toLocaleString();
+                    }
+                }
+            }
+        }
+    }
+});
+
+// Room Status Chart
+const roomCtx = document.getElementById('roomChart').getContext('2d');
+new Chart(roomCtx, {
+    type: 'doughnut',
+    data: {
+        labels: ['Available', 'Occupied'],
+        datasets: [{
+            data: [{{ stats.available_rooms }}, {{ stats.total_rooms - stats.available_rooms }}],
+            backgroundColor: ['#198754', '#dc3545'],
+            borderWidth: 0
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                position: 'bottom'
+            }
+        }
+    }
+});
+</script>
+{% endblock %}

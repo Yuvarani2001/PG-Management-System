@@ -1,0 +1,81 @@
+{% extends 'customer/base.html' %}
+
+{% block title %}My Bills - Customer Portal{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-0">My Mess Bills</h3>
+        <p class="text-muted mb-0">View and pay your mess bills</p>
+    </div>
+</div>
+
+<!-- Bills List -->
+<div class="row g-4">
+    {% for bill in bills %}
+    <div class="col-md-6">
+        <div class="card bill-card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span class="fw-bold">{{ bill.bill_number }}</span>
+                <span class="badge bg-{{ 'success' if bill.payment_status == 'paid' else 'warning' }}">
+                    {{ bill.payment_status|title }}
+                </span>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-6">
+                        <small class="text-muted">Date</small>
+                        <p class="fw-bold mb-0">{{ bill.bill_date.strftime('%d %b %Y') }}</p>
+                    </div>
+                    <div class="col-6 text-end">
+                        <small class="text-muted">Items</small>
+                        <p class="fw-bold mb-0">{{ bill.items|length }}</p>
+                    </div>
+                </div>
+                
+                <div class="bill-items mb-3">
+                    {% for item in bill.items[:3] %}
+                    <div class="d-flex justify-content-between small">
+                        <span>{{ item.menu_item.name }} x {{ item.quantity }}</span>
+                        <span>₹{{ item.total_price }}</span>
+                    </div>
+                    {% endfor %}
+                    {% if bill.items|length > 3 %}
+                    <small class="text-muted">+{{ bill.items|length - 3 }} more items</small>
+                    {% endif %}
+                </div>
+                
+                <hr>
+                
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <small class="text-muted">Total Amount</small>
+                        <h4 class="fw-bold text-primary mb-0">₹{{ "{:,.0f}".format(bill.total_amount) }}</h4>
+                    </div>
+                    {% if bill.payment_status == 'pending' %}
+                    <a href="{{ url_for('pay_bill', bill_id=bill.id) }}" class="btn btn-success">
+                        <i class="fas fa-credit-card me-2"></i>Pay Now
+                    </a>
+                    {% else %}
+                    <button class="btn btn-outline-success" disabled>
+                        <i class="fas fa-check-circle me-2"></i>Paid
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body text-center py-5">
+                <i class="fas fa-receipt fa-4x text-muted mb-3"></i>
+                <h4 class="text-muted">No Bills Found</h4>
+                <p class="text-muted">You don't have any mess bills yet</p>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

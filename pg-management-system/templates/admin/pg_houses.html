@@ -1,0 +1,151 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}PG Houses - Admin Dashboard{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-0">PG Houses</h3>
+        <p class="text-muted mb-0">Manage PG accommodations</p>
+    </div>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addPgModal">
+        <i class="fas fa-plus me-2"></i>Add PG House
+    </button>
+</div>
+
+<!-- PG Houses Grid -->
+<div class="row g-4">
+    {% for pg in pg_houses %}
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100">
+            <div class="card-header bg-primary text-white">
+                <h5 class="fw-bold mb-0">{{ pg.name }}</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted mb-3">
+                    <i class="fas fa-map-marker-alt text-danger me-2"></i>{{ pg.address }}
+                </p>
+                
+                <div class="mb-3">
+                    <small class="text-muted">Description</small>
+                    <p class="mb-0">{{ pg.description[:100] if pg.description else 'No description' }}...</p>
+                </div>
+                
+                <div class="mb-3">
+                    <small class="text-muted">Amenities</small>
+                    <div class="mt-1">
+                        {% if pg.amenities %}
+                            {% for amenity in pg.amenities.split(',')[:4] %}
+                            <span class="badge bg-light text-dark me-1">{{ amenity.strip() }}</span>
+                            {% endfor %}
+                        {% else %}
+                            <span class="text-muted">No amenities listed</span>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="row text-center">
+                    <div class="col-4">
+                        <div class="fw-bold">{{ pg.rooms|length }}</div>
+                        <small class="text-muted">Rooms</small>
+                    </div>
+                    <div class="col-4">
+                        <div class="fw-bold text-success">{{ pg.rooms|selectattr('is_available')|list|length }}</div>
+                        <small class="text-muted">Available</small>
+                    </div>
+                    <div class="col-4">
+                        <div class="fw-bold text-primary">{{ pg.rooms|rejectattr('is_available')|list|length }}</div>
+                        <small class="text-muted">Occupied</small>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer bg-white">
+                <div class="d-flex justify-content-between">
+                    <a href="{{ url_for('pg_detail', pg_id=pg.id) }}" class="btn btn-sm btn-outline-primary" target="_blank">
+                        <i class="fas fa-eye me-1"></i>View
+                    </a>
+                    <button class="btn btn-sm btn-outline-secondary">
+                        <i class="fas fa-edit me-1"></i>Edit
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12">
+        <div class="text-center py-5">
+            <i class="fas fa-building fa-4x text-muted mb-3"></i>
+            <h4 class="text-muted">No PG Houses Found</h4>
+            <p class="text-muted">Add your first PG house to get started</p>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Add PG Modal -->
+<div class="modal fade" id="addPgModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Add New PG House</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ url_for('admin_pg_houses') }}">
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">PG Name</label>
+                            <input type="text" name="name" class="form-control" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">City</label>
+                            <input type="text" name="city" class="form-control" value="Bangalore">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Address</label>
+                        <textarea name="address" class="form-control" rows="2" required></textarea>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Pincode</label>
+                            <input type="text" name="pincode" class="form-control">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Latitude</label>
+                            <input type="number" step="any" name="latitude" class="form-control" placeholder="12.9716">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Longitude</label>
+                            <input type="number" step="any" name="longitude" class="form-control" placeholder="77.5946">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        <textarea name="description" class="form-control" rows="3"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Amenities (comma separated)</label>
+                        <input type="text" name="amenities" class="form-control" placeholder="WiFi, AC, TV, Food">
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Contact Phone</label>
+                            <input type="text" name="contact_phone" class="form-control">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Contact Email</label>
+                            <input type="email" name="contact_email" class="form-control">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add PG House</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

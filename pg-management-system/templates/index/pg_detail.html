@@ -1,0 +1,234 @@
+{% extends 'index/base.html' %}
+
+{% block title %}{{ pg.name }} - PG House & Mess{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<section class="page-header bg-primary py-4">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-2">
+                <li class="breadcrumb-item"><a href="{{ url_for('index') }}" class="text-white">Home</a></li>
+                <li class="breadcrumb-item"><a href="{{ url_for('list_pgs') }}" class="text-white">PGs</a></li>
+                <li class="breadcrumb-item active text-white-50" aria-current="page">{{ pg.name }}</li>
+            </ol>
+        </nav>
+        <h1 class="fw-bold text-white mb-0">{{ pg.name }}</h1>
+    </div>
+</section>
+
+<!-- PG Details -->
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4">
+            <!-- Left Column - Images & Info -->
+            <div class="col-lg-8">
+                <!-- Main Image -->
+                <div class="pg-main-image mb-4">
+                    <img src="https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=800&h=500&fit=crop" 
+                         alt="{{ pg.name }}" class="img-fluid rounded">
+                </div>
+                
+                <!-- Description -->
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h4 class="fw-bold mb-3">About This PG</h4>
+                        <p class="text-muted">{{ pg.description or 'A comfortable and well-maintained paying guest accommodation offering all modern amenities for a pleasant stay.' }}</p>
+                        
+                        <h5 class="fw-bold mt-4 mb-3">Amenities</h5>
+                        <div class="row g-3">
+                            {% if pg.amenities %}
+                                {% for amenity in pg.amenities.split(',') %}
+                                <div class="col-md-4 col-6">
+                                    <div class="amenity-item">
+                                        <i class="fas fa-check-circle text-success me-2"></i>{{ amenity.strip() }}
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            {% else %}
+                                <div class="col-md-4 col-6"><i class="fas fa-wifi text-primary me-2"></i>WiFi</div>
+                                <div class="col-md-4 col-6"><i class="fas fa-snowflake text-info me-2"></i>AC</div>
+                                <div class="col-md-4 col-6"><i class="fas fa-tv text-secondary me-2"></i>TV</div>
+                                <div class="col-md-4 col-6"><i class="fas fa-shield-alt text-success me-2"></i>Security</div>
+                                <div class="col-md-4 col-6"><i class="fas fa-utensils text-warning me-2"></i>Food</div>
+                                <div class="col-md-4 col-6"><i class="fas fa-tshirt text-danger me-2"></i>Laundry</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Location Map -->
+                <div class="card">
+                    <div class="card-body">
+                        <h4 class="fw-bold mb-3">Location</h4>
+                        <div id="pg-map" style="height: 300px; border-radius: 8px;"></div>
+                        <p class="text-muted mt-3 mb-0">
+                            <i class="fas fa-map-marker-alt text-danger me-2"></i>{{ pg.address }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Right Column - Contact & Quick Info -->
+            <div class="col-lg-4">
+                <!-- Contact Card -->
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h5 class="fw-bold mb-3">Contact Information</h5>
+                        {% if pg.contact_phone %}
+                        <p class="mb-2">
+                            <i class="fas fa-phone text-primary me-2"></i>
+                            <a href="tel:{{ pg.contact_phone }}" class="text-decoration-none">{{ pg.contact_phone }}</a>
+                        </p>
+                        {% endif %}
+                        {% if pg.contact_email %}
+                        <p class="mb-2">
+                            <i class="fas fa-envelope text-success me-2"></i>
+                            <a href="mailto:{{ pg.contact_email }}" class="text-decoration-none">{{ pg.contact_email }}</a>
+                        </p>
+                        {% endif %}
+                        <p class="mb-0">
+                            <i class="fas fa-map-marker-alt text-danger me-2"></i>{{ pg.city }}, {{ pg.state }}
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- Quick Stats -->
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h5 class="fw-bold mb-3">Quick Facts</h5>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Total Rooms</span>
+                            <span class="fw-bold">{{ pg.rooms|length }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Available</span>
+                            <span class="fw-bold text-success">{{ pg.rooms|selectattr('is_available')|list|length }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span class="text-muted">Starting Price</span>
+                            <span class="fw-bold text-primary">₹4,500/mo</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- CTA -->
+                <div class="card bg-primary text-white">
+                    <div class="card-body text-center">
+                        <h5 class="fw-bold mb-3">Ready to Book?</h5>
+                        <p class="mb-3">Book your room now and get the best deals!</p>
+                        {% if current_user.is_authenticated %}
+                        <a href="{{ url_for('customer_rooms') }}" class="btn btn-warning w-100">
+                            <i class="fas fa-calendar-check me-2"></i>Book Now
+                        </a>
+                        {% else %}
+                        <a href="{{ url_for('signup') }}" class="btn btn-warning w-100">
+                            <i class="fas fa-user-plus me-2"></i>Sign Up to Book
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Available Rooms -->
+        <div class="mt-5">
+            <h3 class="fw-bold mb-4">Available Rooms</h3>
+            <div class="row g-4" id="rooms-container">
+                {% for room in rooms %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="room-card h-100 {% if not room.is_available %}not-available{% endif %}">
+                        <div class="room-header p-3 bg-primary text-white">
+                            <h5 class="fw-bold mb-0">Room {{ room.room_number }}</h5>
+                            <small>{{ room.room_type|title }} Sharing</small>
+                        </div>
+                        <div class="room-body p-3">
+                            <div class="room-price mb-3">
+                                <span class="h4 fw-bold text-primary">₹{{ "{:,.0f}".format(room.rent_per_month) }}</span>
+                                <small class="text-muted">/month</small>
+                            </div>
+                            <div class="room-details mb-3">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="text-muted"><i class="fas fa-bed me-2"></i>Capacity</span>
+                                    <span class="fw-bold">{{ room.capacity }} persons</span>
+                                </div>
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="text-muted"><i class="fas fa-user-check me-2"></i>Occupied</span>
+                                    <span class="fw-bold">{{ room.occupied_beds }}</span>
+                                </div>
+                                <div class="d-flex justify-content-between">
+                                    <span class="text-muted"><i class="fas fa-money-bill me-2"></i>Deposit</span>
+                                    <span class="fw-bold">₹{{ "{:,.0f}".format(room.deposit_amount) }}</span>
+                                </div>
+                            </div>
+                            {% if room.amenities %}
+                            <div class="room-amenities mb-3">
+                                {% for amenity in room.amenities.split(',')[:3] %}
+                                <span class="badge bg-light text-dark me-1">{{ amenity.strip() }}</span>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="room-footer p-3 border-top">
+                            {% if room.is_available %}
+                                {% if current_user.is_authenticated %}
+                                <a href="{{ url_for('customer_book_room', room_id=room.id) }}" class="btn btn-success w-100">
+                                    <i class="fas fa-calendar-check me-2"></i>Book Now
+                                </a>
+                                {% else %}
+                                <a href="{{ url_for('login') }}" class="btn btn-outline-primary w-100">
+                                    <i class="fas fa-sign-in-alt me-2"></i>Login to Book
+                                </a>
+                                {% endif %}
+                            {% else %}
+                            <button class="btn btn-secondary w-100" disabled>
+                                <i class="fas fa-times-circle me-2"></i>Not Available
+                            </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Google Maps API -->
+<script src="https://maps.googleapis.com/maps/api/js?key={{ GOOGLE_MAPS_API_KEY }}&callback=initPgMap" async defer></script>
+<script>
+function initPgMap() {
+    const pgLocation = { 
+        lat: {{ pg.latitude or 12.9716 }}, 
+        lng: {{ pg.longitude or 77.5946 }} 
+    };
+    
+    const map = new google.maps.Map(document.getElementById('pg-map'), {
+        zoom: 15,
+        center: pgLocation
+    });
+
+    const marker = new google.maps.Marker({
+        position: pgLocation,
+        map: map,
+        title: '{{ pg.name }}',
+        animation: google.maps.Animation.DROP
+    });
+
+    const infoWindow = new google.maps.InfoWindow({
+        content: `
+            <div>
+                <h6 class="fw-bold">{{ pg.name }}</h6>
+                <p class="small text-muted mb-0">{{ pg.address }}</p>
+            </div>
+        `
+    });
+
+    marker.addListener('click', () => {
+        infoWindow.open(map, marker);
+    });
+}
+</script>
+{% endblock %}

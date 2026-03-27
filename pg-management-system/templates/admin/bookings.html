@@ -1,0 +1,133 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Bookings - Admin Dashboard{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-0">Bookings</h3>
+        <p class="text-muted mb-0">Manage all room bookings</p>
+    </div>
+</div>
+
+<!-- Bookings Table -->
+<div class="card">
+    <div class="card-header bg-white">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <h5 class="fw-bold mb-0">All Bookings</h5>
+            </div>
+            <div class="col-md-6">
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-search"></i></span>
+                    <input type="text" class="form-control" id="searchBookings" placeholder="Search bookings...">
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0" id="bookingsTable">
+                <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>User</th>
+                        <th>Room</th>
+                        <th>Check-in</th>
+                        <th>Amount</th>
+                        <th>Payment</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for booking in bookings %}
+                    <tr>
+                        <td>#{{ booking.id }}</td>
+                        <td>{{ booking.user.full_name or booking.user.username }}</td>
+                        <td>{{ booking.room.room_number }} ({{ booking.room.pg_house.name[:15] }}...)</td>
+                        <td>{{ booking.check_in_date.strftime('%d %b %Y') }}</td>
+                        <td>₹{{ "{:,.0f}".format(booking.total_amount or 0) }}</td>
+                        <td>
+                            <span class="badge bg-{{ 'success' if booking.payment_status == 'paid' else 'warning' if booking.payment_status == 'pending' else 'danger' }}">
+                                {{ booking.payment_status|title }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge bg-{{ 'success' if booking.status == 'active' else 'secondary' if booking.status == 'completed' else 'danger' }}">
+                                {{ booking.status|title }}
+                            </span>
+                        </td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#updateModal{{ booking.id }}">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    
+                    <!-- Update Modal -->
+                    <div class="modal fade" id="updateModal{{ booking.id }}" tabindex="-1">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">Update Booking #{{ booking.id }}</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <form method="POST" action="{{ url_for('admin_update_booking', booking_id=booking.id) }}">
+                                    <div class="modal-body">
+                                        <div class="mb-3">
+                                            <label class="form-label">Status</label>
+                                            <select name="status" class="form-select">
+                                                <option value="active" {{ 'selected' if booking.status == 'active' }}>Active</option>
+                                                <option value="completed" {{ 'selected' if booking.status == 'completed' }}>Completed</option>
+                                                <option value="cancelled" {{ 'selected' if booking.status == 'cancelled' }}>Cancelled</option>
+                                            </select>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">Payment Status</label>
+                                            <select name="payment_status" class="form-select">
+                                                <option value="pending" {{ 'selected' if booking.payment_status == 'pending' }}>Pending</option>
+                                                <option value="paid" {{ 'selected' if booking.payment_status == 'paid' }}>Paid</option>
+                                                <option value="failed" {{ 'selected' if booking.payment_status == 'failed' }}>Failed</option>
+                                                <option value="refunded" {{ 'selected' if booking.payment_status == 'refunded' }}>Refunded</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                        <button type="submit" class="btn btn-primary">Update</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    {% else %}
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-4">
+                            <i class="fas fa-calendar-check fa-3x mb-3"></i>
+                            <p>No bookings found</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('searchBookings').addEventListener('keyup', function() {
+    const searchTerm = this.value.toLowerCase();
+    const rows = document.querySelectorAll('#bookingsTable tbody tr');
+    
+    rows.forEach(row => {
+        if (!row.querySelector('td:last-child button')) return; // Skip modal rows
+        const text = row.textContent.toLowerCase();
+        row.style.display = text.includes(searchTerm) ? '' : 'none';
+    });
+});
+</script>
+{% endblock %}
